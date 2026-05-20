@@ -1,0 +1,10 @@
+{
+  "appId": "com.josh.fivemoremins",
+  "appName": "fivemoremins",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true
+    }
+  }
+}

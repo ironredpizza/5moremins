@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>5moremins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- ACTIVE PAGE -->
+    <div class="page active" id="page-active">
+      <header class="page-header">
+        <div>
+          <div class="page-label">5MOREMINS</div>
+          <div class="page-subtitle">Focus Timer</div>
+        </div>
+      </header>
+      <div class="scroll-area" id="active-timer-list">
+        <div class="empty-state" id="active-empty">
+          <div class="empty-label">NO ACTIVE TIMERS</div>
+          <div class="empty-sub">Press + to start a session</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS PAGE -->
+    <div class="page" id="page-tasks">
+      <header class="page-header">
+        <div>
+          <div class="page-label">TASKS</div>
+          <div class="page-subtitle">Task List</div>
+        </div>
+      </header>
+      <div class="scroll-area" id="task-list">
+        <div class="empty-state" id="tasks-empty">
+          <div class="empty-label">NO TASKS</div>
+          <div class="empty-sub">Press + to add a task</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page" id="page-history">
+      <header class="page-header">
+        <div>
+          <div class="page-label">HISTORY</div>
+          <div class="page-subtitle">Session Log</div>
+        </div>
+        <button class="add-btn danger" id="btn-clear-history">CLEAR</button>
+      </header>
+      <div class="scroll-area" id="history-list">
+        <div class="empty-state" id="history-empty">
+          <div class="empty-label">NO SESSIONS YET</div>
+          <div class="empty-sub">Completed timers appear here</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-btn" data-page="tasks">
+      <span class="nav-icon-text">—</span>
+      <span class="nav-label">TASKS</span>
+    </button>
+    <button class="nav-btn active" data-page="active">
+      <span class="nav-icon-text">[ ]</span>
+      <span class="nav-label">ACTIVE</span>
+    </button>
+    <button class="nav-btn" data-page="history">
+      <span class="nav-icon-text">≡</span>
+      <span class="nav-label">HISTORY</span>
+    </button>
+  </nav>
+
+  <!-- FLOATING ACTION BUTTON -->
+  <button class="fab" id="fab-btn">+</button>
+
+  <!-- NEW TIMER MODAL -->
+  <div class="modal-overlay" id="modal-timer">
+    <div class="modal">
+      <div class="modal-icon-header">⏱</div>
+
+      <div class="task-input-row">
+        <input type="text" class="modal-input" id="timer-name-input" placeholder="Task..."/>
+        <button class="task-dropdown-btn" id="task-dropdown-btn">▾</button>
+      </div>
+      <div class="task-dropdown-list hidden" id="task-dropdown-list"></div>
+
+      <div class="picker-wrap">
+        <div class="picker-fade-top"></div>
+        <div class="picker-fade-bottom"></div>
+        <div class="picker-highlight"></div>
+        <div class="picker-cols picker-cols-hms">
+          <div class="picker-col" id="hour-col">
+            <div class="picker-list" id="hour-list"></div>
+          </div>
+          <div class="picker-sep">:</div>
+          <div class="picker-col" id="min-col">
+            <div class="picker-list" id="min-list"></div>
+          </div>
+          <div class="picker-sep">:</div>
+          <div class="picker-col" id="sec-col">
+            <div class="picker-list" id="sec-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="picker-hint">hold picker to type a time</div>
+
+      <div class="preset-grid">
+        <button class="preset-btn" data-secs="300">5m</button>
+        <button class="preset-btn" data-secs="600">10m</button>
+        <button class="preset-btn" data-secs="900">15m</button>
+        <button class="preset-btn" data-secs="1500">25m</button>
+        <button class="preset-btn" data-secs="3000">50m</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btn-cancel-timer">CANCEL</button>
+        <button class="modal-btn primary" id="btn-start-timer">START</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW TASK MODAL -->
+  <div class="modal-overlay" id="modal-task">
+    <div class="modal">
+      <div class="modal-label">NEW TASK</div>
+      <input type="text" class="modal-input" id="task-name-input" placeholder="Task name..."/>
+      <input type="number" class="modal-input" id="task-goal-input" placeholder="Goal hours (optional)" min="0" step="0.5"/>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btn-cancel-task">CANCEL</button>
+        <button class="modal-btn primary" id="btn-save-task">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSIGN TO TASK MODAL -->
+  <div class="modal-overlay" id="modal-assign">
+    <div class="modal">
+      <div class="modal-label">ASSIGN TO TASK</div>
+      <div class="task-dropdown-list" id="assign-task-list" style="margin-top:0;max-height:260px;overflow-y:auto;"></div>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btn-cancel-assign">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT MODAL -->
+  <div class="modal-overlay" id="modal-cheat">
+    <div class="modal">
+      <div class="cheat-modal-title">ADJUST TIME</div>
+      <div class="cheat-timer-name" id="cheat-timer-name"></div>
+      <div class="cheat-grid" id="cheat-grid"></div>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btn-cancel-cheat">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT REMAINING TIME MODAL -->
+  <div class="modal-overlay" id="modal-edit">
+    <div class="modal">
+      <div class="modal-label">EDIT REMAINING</div>
+      <div class="cheat-timer-name" id="edit-timer-name"></div>
+      <div class="edit-modal-desc">Set new remaining time</div>
+      <div class="picker-wrap">
+        <div class="picker-fade-top"></div>
+        <div class="picker-fade-bottom"></div>
+        <div class="picker-highlight"></div>
+        <div class="picker-cols">
+          <div class="picker-col" id="edit-hour-col">
+            <div class="picker-list" id="edit-hour-list"></div>
+          </div>
+          <div class="picker-sep">:</div>
+          <div class="picker-col" id="edit-min-col">
+            <div class="picker-list" id="edit-min-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" id="btn-cancel-edit">CANCEL</button>
+        <button class="modal-btn primary" id="btn-apply-edit">APPLY</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>
